@@ -2,22 +2,33 @@
 
 A game-agnostic tournament formats engine. Pure TypeScript, no dependencies, no DOM, no clock, no randomness. Built in the open with Claude Code.
 
-**Status: scaffold only.** Nothing is released and no format exists yet; `src/index.ts` is a placeholder. Single elimination is next. Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
+**Status: single elimination is built; nothing is released yet** (the package is private until a first-release PR). Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
 
 ## The idea
-Results are facts, and the bracket is **derived**. The engine stores no bracket, so a director can correct anything, even after later matches were played, and is never blocked. The engine never throws on surprising input; every edit is accepted and problems come back as flags.
+Results are facts, and the bracket is **derived**. The engine stores no bracket, so a director can correct anything, even after later matches were played, and is never blocked. The engine never throws on surprising input; every edit is accepted and problems come back as flags. Each option is a setting chosen with the tournament type; the rules as decided are in [docs/spec.md](docs/spec.md).
 
-## Planned shape (not final; see [ADR 0002](docs/adr/0002-package-shape-and-derived-state.md))
+## Use (see [ADR 0002](docs/adr/0002-package-shape-and-derived-state.md) and [ADR 0004](docs/adr/0004-single-elimination.md))
 ```ts
-generate(config, entries)               // structure: matches whose slots are a seed, the winner of, or the loser of a match
-resolve(structure, results, overrides)  // state: who is in each slot, status, overdue
-standings(...)                          // the table, for formats that have one
-diff(before, after)                     // what a correction would change, before it is saved
+import { generate, resolve, standings, diff } from '@djwirzz/bracket-engine';
+
+// The caller supplies the entries in seed order; the engine never shuffles.
+const structure = generate(
+  { format: 'single-elimination', raceTo: 5, raceToByRound: { 3: 7 }, thirdPlaceMatch: true },
+  [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }, { id: 'e' }],
+);
+
+// Facts in, state out. Results and overrides are plain data you store.
+const results = [{ match: 'R1M2', winner: 'd', score: { winner: 5, loser: 3 } }];
+const overrides = [{ kind: 'withdraw', entrant: 'c' }] as const;
+const state = resolve(structure, results, overrides, Date.now()); // pass the time in
+
+standings(structure, state); // wins, losses, games, places
+diff(state, resolve(structure, [], overrides)); // what removing that result would undo
 ```
-A match is two entrants, a length (race to N: first to N games, set per round) and a status. Seeds, ids and the time are arguments.
+A match is two entrants, a length (race to N: first to N games, set per round) and a status. Overrides: `setSlot`, `withdraw`, `setLength`, `setDeadline`.
 
 ## Formats, in order
-Single elimination (byes, random or manual seeding), round robin (tiebreaks: wins, head-to-head, game difference; head-to-head repeats for three-way ties), double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta.
+Single elimination (done: byes, the caller supplies the order), round robin (tiebreaks: wins, head-to-head, game difference; head-to-head repeats for three-way ties), double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta.
 
 ## Develop
 Node 22 and pnpm.
