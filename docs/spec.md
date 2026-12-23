@@ -18,11 +18,20 @@ The engine is rules-as-data: each option is a **setting chosen when a tournament
 | Byes | A field that is not a power of two gets byes. They go to the first entrants in the supplied order (seed 1 first), and seed s meets seed P+1-s in round one, P being the next power of two. | **default, to confirm** |
 | Shared places | Without a third-place match, the semifinal losers share third place; round-one losers of a bigger bracket share the places below. | **default, to confirm** |
 
+## Round robin (ADR 0005)
+| Rule | Answer | Status |
+|---|---|---|
+| Schedule | Every pair plays once. Rounds follow the circle method over the seed order; with an odd field one player rests each round. No double round robin yet. | **default, to confirm** (Dan has not asked for legs) |
+| Ranking | Match wins; then head-to-head among the players still level, repeated on each smaller group it separates (a three-way tie is re-ranked as its own mini-table); then game difference. | Dan |
+| Game difference counts | All of a player's matches, not only those against the tied players. Forfeits are left out. | Dan, 2026-12-23 (forfeit exclusion: default, to confirm) |
+| After game difference | Head-to-head is not tried again; anything still level shares a place (1, 2, 2, 4). | **default, to confirm** |
+| Still level | Play a tiebreak match: a play-off is `generate` with a round robin over the tied entrants, run as its own tournament. Folding its result back into the table is the TD's call. | Dan (tiebreak match; anything else is the TD's call) |
+| Places before the end | A place is the current rank, provisional until every match is complete. There is a champion only when everything is complete and first place is not shared. | **default, to confirm** |
+| Withdrawal | The withdrawn player forfeits every unplayed match; opponents get flagged wins. | Dan (the other player wins) |
+
 ## Later formats (noted, not built)
 | Rule | Answer | Status |
 |---|---|---|
-| Round-robin tiebreaks | Wins, then head-to-head (repeated for three-way ties), then game difference. | Dan |
-| Still tied after that | The players play a tiebreak match, which the engine can generate. Anything else is the TD's call. | Dan, 2026-12-23 |
 | Grand-final reset (double elimination) | If the losers-bracket champion beats the winners-bracket champion in the final, both have one loss, so a second final is played. A setting, **on by default**. | **default, to confirm**: Dan has not yet been asked in these words |
 
 Text-message notifications are a later stage, outside this package.

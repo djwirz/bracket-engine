@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolve } from './resolve.ts';
-import { generate } from './single-elimination.ts';
+import { generate } from './generate.ts';
 import { standings } from './standings.ts';
 import { diff } from './diff.ts';
 import type { Config, Result } from './types.ts';

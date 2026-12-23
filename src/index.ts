@@ -1,6 +1,6 @@
 export { diff } from './diff.ts';
 export { resolve } from './resolve.ts';
-export { generate } from './single-elimination.ts';
+export { generate } from './generate.ts';
 export { standings } from './standings.ts';
 export type * from './types.ts';
 

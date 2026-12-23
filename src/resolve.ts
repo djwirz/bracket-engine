@@ -10,6 +10,7 @@ import type {
   State,
   Structure,
 } from './types.ts';
+import { standings } from './standings.ts';
 import { asList, finiteNumber, isRecord, positiveInt } from './util.ts';
 
 /**
@@ -142,9 +143,7 @@ export function resolve(
     matches.push(state);
   }
 
-  const final = matches.find((m) => m.stage === 'main' && m.round === structure.rounds);
-  const champion =
-    structure.entries.length === 1 ? (structure.entries[0] ?? null) : (final?.winner ?? null);
+  const champion = championOf(structure, matches, flags);
   return { v: 1, matches, champion, flags };
 }
 
@@ -153,4 +152,20 @@ function scoreOf(raw: unknown): Score | null {
   const winner = finiteNumber(raw['winner']);
   const loser = finiteNumber(raw['loser']);
   return winner !== null && loser !== null && winner >= 0 && loser >= 0 ? { winner, loser } : null;
+}
+
+function championOf(
+  structure: Structure,
+  matches: readonly MatchState[],
+  flags: readonly Flag[],
+): EntryId | null {
+  if (structure.entries.length === 1) return structure.entries[0] ?? null;
+  if (structure.format === 'single-elimination') {
+    return matches.find((m) => m.stage === 'main' && m.round === structure.rounds)?.winner ?? null;
+  }
+  // Round robin: the sole leader once every match is done. A shared first place is the
+  // director's call (or a play-off), so there is no champion yet.
+  if (matches.length === 0 || matches.some((m) => m.status !== 'complete')) return null;
+  const [first, second] = standings(structure, { v: 1, matches, champion: null, flags });
+  return first && second?.place !== 1 ? first.entrant : null;
 }

@@ -1,29 +1,24 @@
 import { bracketOrder } from './seeding.ts';
-import type { Config, Entry, EntryId, MatchSpec, SlotRef, Structure, Warning } from './types.ts';
-import { asList, isRecord, positiveInt } from './util.ts';
+import { prepare } from './setup.ts';
+import type { Entry, MatchSpec, SingleEliminationConfig, SlotRef, Structure } from './types.ts';
+import { isRecord } from './util.ts';
 
 /**
  * Makes the structure of a single-elimination bracket. The caller supplies the entries in seed
  * order (index 0 is seed 1); the engine does no shuffling. Byes make no match: a seed with no
  * opponent in round one simply appears in a later round's slot.
  */
-export function generate(config: Config, entries: readonly Entry[]): Structure {
-  const warnings: Warning[] = [];
-  const ids = cleanEntries(entries, warnings);
-  const settings: unknown = config;
-  const raceTo = lengthOf(isRecord(settings) ? settings['raceTo'] : undefined, null, warnings) ?? 1;
-  const byRound = isRecord(settings) ? settings['raceToByRound'] : undefined;
+export function generateSingleElimination(
+  config: SingleEliminationConfig,
+  entries: readonly Entry[],
+): Structure {
+  const { ids, warnings, settings, lengthIn } = prepare(config, entries);
   const thirdPlace = isRecord(settings) && settings['thirdPlaceMatch'] === true;
 
   const n = ids.length;
   let size = 1;
   while (size < n) size *= 2;
   const rounds = n < 2 ? 0 : Math.log2(size);
-
-  const lengthIn = (round: number): number => {
-    const own = isRecord(byRound) ? byRound[String(round)] : undefined;
-    return own === undefined ? raceTo : (lengthOf(own, round, warnings) ?? raceTo);
-  };
 
   const matches: MatchSpec[] = [];
   if (n >= 2) {
@@ -66,26 +61,4 @@ export function generate(config: Config, entries: readonly Entry[]): Structure {
   }
 
   return { v: 1, format: 'single-elimination', entries: ids, rounds, matches, warnings };
-}
-
-function cleanEntries(entries: unknown, warnings: Warning[]): EntryId[] {
-  const seen = new Set<EntryId>();
-  const ids: EntryId[] = [];
-  for (const entry of asList(entries)) {
-    const id = isRecord(entry) ? entry['id'] : undefined;
-    if (typeof id !== 'string') continue;
-    if (seen.has(id)) {
-      warnings.push({ kind: 'duplicateEntry', entrant: id });
-      continue;
-    }
-    seen.add(id);
-    ids.push(id);
-  }
-  return ids;
-}
-
-function lengthOf(value: unknown, round: number | null, warnings: Warning[]): number | null {
-  const ok = positiveInt(value);
-  if (ok === null) warnings.push({ kind: 'badLength', round });
-  return ok;
 }
