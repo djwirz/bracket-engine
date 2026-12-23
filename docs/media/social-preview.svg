@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#14181a"/>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="80" y="250" font-size="80" font-weight="700" fill="#e8ece9">bracket-engine</text>
+    <text x="80" y="320" font-size="32" fill="#9aa8a0">Tournament brackets worked out from results,</text>
+    <text x="80" y="368" font-size="32" fill="#9aa8a0">so the organiser can fix anything.</text>
+    <text x="80" y="520" font-size="30" fill="#5bc28b">single · double · round robin · groups</text>
+  </g>
+  <g transform="translate(322.5 102.5) scale(0.75)"><g fill="none" stroke="#5bc28b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M800 110 H870 V170 H940"/>
+    <path d="M800 230 H870 V170"/>
+    <path d="M800 350 H870 V410 H940"/>
+    <path d="M800 470 H870 V410"/>
+    <path d="M940 170 H1010 V290 H1080"/>
+    <path d="M940 410 H1010 V290"/>
+  </g>
+  <g fill="#1d2326" stroke="#34403a" stroke-width="3">
+    <rect x="690" y="90" width="110" height="40" rx="8"/>
+    <rect x="690" y="210" width="110" height="40" rx="8"/>
+    <rect x="690" y="330" width="110" height="40" rx="8"/>
+    <rect x="690" y="450" width="110" height="40" rx="8"/>
+    <rect x="940" y="150" width="110" height="40" rx="8"/>
+    <rect x="940" y="390" width="110" height="40" rx="8"/>
+  </g>
+  <rect x="1080" y="262" width="130" height="56" rx="10" fill="#1f3a2b" stroke="#5bc28b" stroke-width="4"/></g>
+</svg>
