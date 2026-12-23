@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { diff } from './diff.ts';
 import { resolve } from './resolve.ts';
-import { generate } from './single-elimination.ts';
+import { generate } from './generate.ts';
 import { standings } from './standings.ts';
 import type { Config, Override, Result, State, Structure } from './types.ts';
 
@@ -201,6 +201,100 @@ describe('properties', () => {
           );
         },
       ),
+    );
+  });
+});
+
+const rrField = fc.record({
+  n: fc.integer({ min: 0, max: 12 }),
+  raceTo: fc.integer({ min: 1, max: 9 }),
+});
+const rrConfig = (raceTo: number): Config => ({ format: 'round-robin', raceTo });
+const rrScenario = rrField.chain((f) => {
+  const structure = generate(rrConfig(f.raceTo), people(f.n));
+  return facts(structure).map((x) => ({ structure, ...x }));
+});
+
+describe('round robin properties', () => {
+  it('plays every pair exactly once, nobody twice in a round', async () => {
+    await fc.assert(
+      fc.property(rrField, ({ n, raceTo }) => {
+        const s = generate(rrConfig(raceTo), people(n));
+        expect(s.matches).toHaveLength((n * (n - 1)) / 2);
+        const pairs = new Set<string>();
+        for (const round of new Set(s.matches.map((m) => m.round))) {
+          const seats: number[] = [];
+          for (const m of s.matches.filter((x) => x.round === round)) {
+            for (const ref of m.slots) if (ref.kind === 'seed') seats.push(ref.seed);
+          }
+          expect(new Set(seats).size).toBe(seats.length);
+        }
+        for (const m of s.matches) {
+          const [a, b] = m.slots.map((r) => (r.kind === 'seed' ? r.seed : 0)).sort((x, y) => x - y);
+          pairs.add(`${String(a)}-${String(b)}`);
+        }
+        expect(pairs.size).toBe(s.matches.length);
+      }),
+    );
+  });
+
+  it('never throws, is deterministic, and keeps places consistent', async () => {
+    await fc.assert(
+      fc.property(rrScenario, ({ structure, results, overrides, now }) => {
+        const state = resolve(structure, results, overrides, now);
+        expect(resolve(structure, results, overrides, now)).toEqual(state);
+        const rows = standings(structure, state);
+        // A place is one more than the number of rows strictly ahead.
+        for (const row of rows) {
+          expect(row.place).toBe(1 + rows.filter((r) => (r.place ?? 0) < (row.place ?? 0)).length);
+        }
+        expect(rows.map((r) => r.place)).toEqual(
+          [...rows.map((r) => r.place)].sort((a, b) => (a ?? 0) - (b ?? 0)),
+        );
+        // Every win has at most one loss to go with it (walkovers have none).
+        expect(rows.reduce((t, r) => t + r.wins, 0)).toBeGreaterThanOrEqual(
+          rows.reduce((t, r) => t + r.losses, 0),
+        );
+        state.matches.forEach((m) => {
+          if (m.slots[0] !== null) expect(m.slots[0]).not.toBe(m.slots[1]);
+        });
+      }),
+    );
+  });
+
+  it('ranks the same whatever order the matches come in', async () => {
+    await fc.assert(
+      fc.property(rrScenario, ({ structure, results, overrides }) => {
+        const state = resolve(structure, results, overrides);
+        const reversed: State = { ...state, matches: [...state.matches].reverse() };
+        const places = (s: State): Record<string, number | null> =>
+          Object.fromEntries(standings(structure, s).map((r) => [r.entrant, r.place]));
+        expect(places(reversed)).toEqual(places(state));
+      }),
+    );
+  });
+
+  it('can always be completed, and has a champion only with a sole leader', async () => {
+    await fc.assert(
+      fc.property(rrScenario, ({ structure, results, overrides }) => {
+        let all = results;
+        for (let pass = 0; pass <= structure.matches.length; pass++) {
+          const open = resolve(structure, all, overrides).matches.find(
+            (m) => m.status !== 'complete' && m.slots.some((e) => e !== null),
+          );
+          if (!open) break;
+          all = [...all, { match: open.id, winner: open.slots.find((e) => e !== null) ?? '' }];
+        }
+        const done = resolve(structure, all, overrides);
+        const rows = standings(structure, done);
+        if (done.champion !== null) {
+          expect(rows.filter((r) => r.place === 1)).toHaveLength(1);
+          expect(rows[0]?.entrant).toBe(done.champion);
+        }
+        if (structure.entries.length >= 2 && done.matches.every((m) => m.status === 'complete')) {
+          expect(done.champion === null).toBe(rows.filter((r) => r.place === 1).length > 1);
+        }
+      }),
     );
   });
 });

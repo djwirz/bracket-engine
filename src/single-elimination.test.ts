@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generate } from './single-elimination.ts';
+import { generate } from './generate.ts';
 import type { Config } from './types.ts';
 
 const config: Config = { format: 'single-elimination', raceTo: 5 };

@@ -18,8 +18,18 @@ export interface SingleEliminationConfig {
   readonly thirdPlaceMatch?: boolean;
 }
 
+export interface RoundRobinConfig {
+  readonly format: 'round-robin';
+  /** Match length: first to this many games wins. A positive whole number. */
+  readonly raceTo: number;
+  /** Per-round lengths, keyed by round number (1 is the first round). Falls back to `raceTo`. */
+  readonly raceToByRound?: Readonly<Record<number, number>>;
+}
+
 /** One member per format; later formats widen this union. */
-export type Config = SingleEliminationConfig;
+export type Config = SingleEliminationConfig | RoundRobinConfig;
+
+export type Format = Config['format'];
 
 /** Where a slot's entrant comes from. */
 export type SlotRef =
@@ -42,7 +52,7 @@ export type Warning =
 /** What `generate` makes: matches whose slots refer to seeds or to other matches' outcomes. */
 export interface Structure {
   readonly v: 1;
-  readonly format: 'single-elimination';
+  readonly format: Format;
   /** Entry ids in seed order: index 0 is seed 1. */
   readonly entries: readonly EntryId[];
   readonly rounds: number;

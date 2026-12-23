@@ -3,7 +3,7 @@
 A game-agnostic tournament formats engine, published (later) as `@djwirzz/bracket-engine`. Pure TypeScript, no dependencies. Dan (they/them) builds it in the open as part of a portfolio, for async friend-group tournaments played on the rack-clock. Read `README.md` and `docs/adr/0002-package-shape-and-derived-state.md` first.
 
 ## Status
-Single elimination is built (PR 2; `src/single-elimination.ts`, `resolve.ts`, `standings.ts`, `diff.ts`; rules in `docs/spec.md`, ADR 0004). Formats come one per PR, in this order: single elimination (done), round robin, double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta. Nothing is released; `package.json` is `private` until the first-release PR (`docs/release.md`).
+Single elimination (ADR 0004) and round robin (ADR 0005; `src/round-robin.ts`, `src/rank.ts`) are built; `generate.ts` dispatches on the config's format, and `resolve.ts`, `standings.ts`, `diff.ts` serve both. Rules are in `docs/spec.md`. Formats come one per PR, in this order: single elimination (done), round robin (done), double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta. Nothing is released; `package.json` is `private` until the first-release PR (`docs/release.md`).
 
 **Checks:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 

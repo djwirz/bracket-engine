@@ -1,3 +1,4 @@
+import { rankGroups } from './rank.ts';
 import type { EntryId, StandingRow, State, Structure } from './types.ts';
 
 interface Tally {
@@ -12,6 +13,9 @@ interface Tally {
  * The table for a bracket: matches won and lost, games, and each entrant's place once it is
  * decided. Places can be shared (two semifinal losers are both 3rd unless a third-place match
  * is played). A forfeit counts as a match win and is left out of the games.
+ *
+ * In a round robin a place is the current rank (wins, then head-to-head, then game difference),
+ * so it is provisional until every match is complete.
  */
 export function standings(structure: Structure, state: State): StandingRow[] {
   const tallies = new Map<EntryId, Tally>();
@@ -46,6 +50,8 @@ export function standings(structure: Structure, state: State): StandingRow[] {
       }
     }
   }
+
+  if (structure.format === 'round-robin') return roundRobinRows(tallies, state);
 
   const total = tallies.size;
   const main = state.matches.filter((m) => m.stage === 'main');
@@ -85,4 +91,37 @@ export function standings(structure: Structure, state: State): StandingRow[] {
         a.index - b.index,
     )
     .map((r) => r.row);
+}
+
+function roundRobinRows(tallies: ReadonlyMap<EntryId, Tally>, state: State): StandingRow[] {
+  const entrants = [...tallies.keys()];
+  const wins = new Map(entrants.map((id) => [id, tallies.get(id)?.wins ?? 0]));
+  const gameDifference = new Map(
+    entrants.map((id) => {
+      const t = tallies.get(id);
+      return [id, (t?.gamesWon ?? 0) - (t?.gamesLost ?? 0)];
+    }),
+  );
+  const decided = state.matches.flatMap((m) =>
+    m.status === 'complete' && m.winner !== null ? [{ winner: m.winner, loser: m.loser }] : [],
+  );
+
+  const rows: StandingRow[] = [];
+  let ahead = 0;
+  for (const group of rankGroups(entrants, wins, gameDifference, decided)) {
+    for (const entrant of group) {
+      const t = tallies.get(entrant);
+      rows.push({
+        entrant,
+        place: ahead + 1,
+        wins: t?.wins ?? 0,
+        losses: t?.losses ?? 0,
+        gamesWon: t?.gamesWon ?? 0,
+        gamesLost: t?.gamesLost ?? 0,
+        gameDifference: gameDifference.get(entrant) ?? 0,
+      });
+    }
+    ahead += group.length;
+  }
+  return rows;
 }

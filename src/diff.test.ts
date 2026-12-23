@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { diff } from './diff.ts';
 import { resolve } from './resolve.ts';
-import { generate } from './single-elimination.ts';
+import { generate } from './generate.ts';
 
 const structure = generate(
   { format: 'single-elimination', raceTo: 3 },
