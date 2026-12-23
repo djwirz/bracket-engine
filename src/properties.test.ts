@@ -98,7 +98,7 @@ describe('properties', () => {
               seeds.push(ref.seed);
               expect(ref.seed).toBeGreaterThanOrEqual(1);
               expect(ref.seed).toBeLessThanOrEqual(n);
-            } else {
+            } else if (ref.kind !== 'qualifier') {
               expect(earlier.has(ref.match)).toBe(true);
               const key = `${ref.kind}:${ref.match}`;
               feeds.set(key, (feeds.get(key) ?? 0) + 1);
@@ -325,7 +325,7 @@ describe('double elimination properties', () => {
         for (const m of s.matches) {
           for (const r of m.slots) {
             if (r.kind === 'seed') seeds.push(r.seed);
-            else {
+            else if (r.kind !== 'qualifier') {
               expect(earlier.has(r.match)).toBe(true);
               const key = `${r.kind}:${r.match}`;
               used.set(key, (used.get(key) ?? 0) + 1);
@@ -405,6 +405,101 @@ describe('double elimination properties', () => {
           if (done.champion !== null)
             expect(rows.find((r) => r.place === 1)?.entrant).toBe(done.champion);
         }
+      }),
+    );
+  });
+});
+
+const groupsField = fc.record({
+  n: fc.integer({ min: 0, max: 20 }),
+  groups: fc.integer({ min: 1, max: 5 }),
+  advance: fc.integer({ min: 1, max: 3 }),
+  double: fc.boolean(),
+});
+const groupsConfig = (f: { groups: number; advance: number; double: boolean }): Config => ({
+  format: 'groups-to-bracket',
+  groups: f.groups,
+  advance: f.advance,
+  raceTo: 3,
+  bracket: f.double ? 'double-elimination' : 'single-elimination',
+});
+const groupsScenario = groupsField.chain((f) => {
+  const structure = generate(groupsConfig(f), people(f.n));
+  return facts(structure).map((x) => ({ structure, ...x }));
+});
+
+describe('groups into a bracket properties', () => {
+  it('deals every entrant into one group, evenly, and every pair plays once', async () => {
+    await fc.assert(
+      fc.property(groupsField, (f) => {
+        const s = generate(groupsConfig(f), people(f.n));
+        const groups = s.groups ?? [];
+        expect(groups.flat().sort()).toEqual(s.entries.slice().sort());
+        const sizes = groups.map((g) => g.length);
+        expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
+        const inGroups = s.matches.filter((m) => m.stage === 'group');
+        expect(inGroups).toHaveLength(sizes.reduce((t, k) => t + (k * (k - 1)) / 2, 0));
+        const pairs = inGroups.map((m) =>
+          m.slots
+            .map((r) => (r.kind === 'seed' ? r.seed : 0))
+            .sort((a, b) => a - b)
+            .join('-'),
+        );
+        expect(new Set(pairs).size).toBe(pairs.length);
+        // Qualifier ranks run 1..Q, each used once.
+        const total = sizes.reduce((t, k) => t + Math.min(f.advance, k), 0);
+        const ranks = s.matches
+          .flatMap((m) => m.slots.flatMap((r) => (r.kind === 'qualifier' ? [r.rank] : [])))
+          .sort((a, b) => a - b);
+        expect(ranks).toEqual(Array.from({ length: total < 2 ? 0 : total }, (_, i) => i + 1));
+      }),
+    );
+  });
+
+  it('never throws, is deterministic, and never seats a player twice', async () => {
+    await fc.assert(
+      fc.property(groupsScenario, ({ structure, results, overrides, now }) => {
+        const state = resolve(structure, results, overrides, now);
+        standings(structure, state);
+        diff(resolve(structure, [], []), state);
+        expect(resolve(structure, results, overrides, now)).toEqual(state);
+        const copy = JSON.parse(JSON.stringify({ structure, results, overrides })) as {
+          structure: Structure;
+          results: Result[];
+          overrides: Override[];
+        };
+        expect(resolve(copy.structure, copy.results, copy.overrides, now)).toEqual(state);
+        for (const m of state.matches) {
+          if (m.slots[0] !== null) expect(m.slots[0]).not.toBe(m.slots[1]);
+        }
+      }),
+    );
+  });
+
+  it('can always be completed to a champion unless a seat is left empty, with an ordered table', async () => {
+    await fc.assert(
+      fc.property(groupsScenario, ({ structure, results, overrides }) => {
+        let all = results;
+        for (let pass = 0; pass <= structure.matches.length; pass++) {
+          const open = resolve(structure, all, overrides).matches.find(
+            (m) =>
+              (m.status === 'waiting' || m.status === 'ready') && m.slots.some((e) => e !== null),
+          );
+          if (!open) break;
+          all = [...all, { match: open.id, winner: open.slots.find((e) => e !== null) ?? '' }];
+        }
+        const done = resolve(structure, all, overrides);
+        const emptySeat = done.matches.some(
+          (m) => m.status === 'waiting' && m.slots.every((e) => e === null),
+        );
+        // With no bracket (one qualifier) a group winner tie is the director's to settle.
+        const hasBracket = structure.matches.some((m) => m.stage !== 'group');
+        if (structure.entries.length >= 1 && !emptySeat && hasBracket)
+          expect(done.champion).not.toBeNull();
+        const order = standings(structure, done).flatMap((r) =>
+          r.place === null ? [] : [r.place],
+        );
+        expect(order).toEqual([...order].sort((a, b) => a - b));
       }),
     );
   });

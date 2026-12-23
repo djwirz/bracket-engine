@@ -1,4 +1,5 @@
 import { generateDoubleElimination } from './double-elimination.ts';
+import { generateGroupsToBracket } from './groups.ts';
 import { generateRoundRobin } from './round-robin.ts';
 import { generateSingleElimination } from './single-elimination.ts';
 import type { Config, Entry, Structure } from './types.ts';
@@ -11,6 +12,12 @@ import { isRecord } from './util.ts';
  */
 export function generate(config: Config, entries: readonly Entry[]): Structure {
   const settings: unknown = config;
+  if (isRecord(settings) && settings['format'] === 'groups-to-bracket') {
+    return generateGroupsToBracket(
+      config as Extract<Config, { format: 'groups-to-bracket' }>,
+      entries,
+    );
+  }
   if (isRecord(settings) && settings['format'] === 'double-elimination') {
     return generateDoubleElimination(
       config as Extract<Config, { format: 'double-elimination' }>,

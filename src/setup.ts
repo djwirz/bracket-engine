@@ -9,6 +9,10 @@ export interface Setup {
   readonly lengthIn: (round: number) => number;
   /** Like `lengthIn`, reading another per-round map (such as the losers bracket's). */
   readonly lengthFor: (key: string, round: number) => number;
+  /** The default match length (`raceTo`), already validated. */
+  readonly defaultLength: number;
+  /** A required whole-number setting; anything else warns and becomes 1. */
+  readonly wholeNumber: (key: string) => number;
   /** A single optional length setting; null if not set or not valid (which warns). */
   readonly optionalLength: (key: string) => number | null;
 }
@@ -28,8 +32,15 @@ export function prepare(config: Config, entries: readonly Entry[]): Setup {
     const value = isRecord(settings) ? settings[key] : undefined;
     return value === undefined ? null : lengthOf(value, null, warnings);
   };
+  const wholeNumber = (key: string): number => {
+    const value = positiveInt(isRecord(settings) ? settings[key] : undefined);
+    if (value === null) warnings.push({ kind: 'badSetting', key });
+    return value ?? 1;
+  };
   return {
     ids,
+    defaultLength: raceTo,
+    wholeNumber,
     warnings,
     settings,
     lengthIn: (round) => lengthFor('raceToByRound', round),
