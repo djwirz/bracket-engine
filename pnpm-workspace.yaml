@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: false
+minimumReleaseAgeExclude:
+  # Our own packages are never held back by the release-age policy.
+  - '@djwirzz/*'

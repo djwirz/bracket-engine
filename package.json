@@ -1,0 +1,59 @@
+{
+  "name": "@djwirzz/bracket-engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A game-agnostic tournament formats engine: pure functions that derive a bracket from results and director overrides.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/djwirz/bracket-engine.git"
+  },
+  "homepage": "https://github.com/djwirz/bracket-engine#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "tournament",
+    "bracket",
+    "single-elimination",
+    "round-robin"
+  ],
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "5.1.2"
+  }
+}

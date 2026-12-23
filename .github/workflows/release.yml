@@ -1,0 +1,42 @@
+# Releases @djwirzz/bracket-engine with npm trusted publishing: no npm token is stored anywhere. npm
+# accepts the publish because this workflow, in this repository, is the one registered for the
+# package on npmjs.com (the file name below must match that registration exactly).
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency: release
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Version PR, or publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the version commit and the release tags
+      pull-requests: write # the "Version packages" PR
+      id-token: write # the OIDC token npm exchanges for a short-lived publish credential
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Reads the pnpm version from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Trusted publishing needs npm 11.5.1 or later, which Node 24 brings.
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          # Never cache in a release build.
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          publish-script: pnpm release
+          pr-title: 'Version packages'
+          commit-message: 'Version packages'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
