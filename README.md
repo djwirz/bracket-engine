@@ -2,11 +2,11 @@
 
 A game-agnostic tournament formats engine. Pure TypeScript, no dependencies, no DOM, no clock, no randomness. Built in the open with Claude Code.
 
-**Status: single elimination, double elimination, round robin and round robin groups into a bracket are built; version 0.1.0 is being published by hand, then from CI** (see [docs/release.md](docs/release.md)); this line is updated once it is on npm. Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
+**Status: single elimination, double elimination, round robin and round robin groups into a bracket are built; version 0.1.0 is on npm** as [`@djwirzz/bracket-engine`](https://www.npmjs.com/package/@djwirzz/bracket-engine); how releases work: [docs/release.md](docs/release.md). Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
 
 ## Install
 
-The first release, 0.1.0, is published by hand by Dan ([docs/release.md](docs/release.md)); until it shows on npm this will not resolve:
+Version 0.1.0 is on npm:
 
 ```bash
 pnpm add --save-exact @djwirzz/bracket-engine
