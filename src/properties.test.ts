@@ -298,3 +298,114 @@ describe('round robin properties', () => {
     );
   });
 });
+
+const deField = fc.record({
+  n: fc.integer({ min: 0, max: 17 }),
+  raceTo: fc.integer({ min: 1, max: 9 }),
+  reset: fc.boolean(),
+});
+const deConfig = (raceTo: number, reset: boolean): Config => ({
+  format: 'double-elimination',
+  raceTo,
+  grandFinalReset: reset,
+});
+const deScenario = deField.chain((f) => {
+  const structure = generate(deConfig(f.raceTo, f.reset), people(f.n));
+  return facts(structure).map((x) => ({ structure, ...x }));
+});
+
+describe('double elimination properties', () => {
+  it('generates a consistent structure for any field', async () => {
+    await fc.assert(
+      fc.property(deField, ({ n, raceTo, reset }) => {
+        const s = generate(deConfig(raceTo, reset), people(n));
+        const earlier = new Set<string>();
+        const used = new Map<string, number>();
+        const seeds: number[] = [];
+        for (const m of s.matches) {
+          for (const r of m.slots) {
+            if (r.kind === 'seed') seeds.push(r.seed);
+            else {
+              expect(earlier.has(r.match)).toBe(true);
+              const key = `${r.kind}:${r.match}`;
+              used.set(key, (used.get(key) ?? 0) + 1);
+            }
+          }
+          earlier.add(m.id);
+        }
+        // Each outcome of a match feeds at most one slot, and every winners-bracket loss goes on.
+        for (const count of used.values()) expect(count).toBe(1);
+        for (const m of s.matches.filter((x) => x.stage === 'main'))
+          expect(used.get(`loserOf:${m.id}`)).toBe(1);
+        expect(seeds.sort((a, b) => a - b)).toEqual(
+          Array.from({ length: n < 2 ? 0 : n }, (_, i) => i + 1),
+        );
+        const count = (stage: string): number => s.matches.filter((m) => m.stage === stage).length;
+        if (n >= 2)
+          expect([count('main'), count('losers'), count('grand')]).toEqual([
+            n - 1,
+            n - 2,
+            reset ? 2 : 1,
+          ]);
+      }),
+    );
+  });
+
+  it('never throws, is deterministic, and never seats a player twice', async () => {
+    await fc.assert(
+      fc.property(deScenario, ({ structure, results, overrides, now }) => {
+        const state = resolve(structure, results, overrides, now);
+        standings(structure, state);
+        diff(resolve(structure, [], []), state);
+        expect(resolve(structure, results, overrides, now)).toEqual(state);
+        const copy = JSON.parse(JSON.stringify({ structure, results, overrides })) as {
+          structure: Structure;
+          results: Result[];
+          overrides: Override[];
+        };
+        expect(resolve(copy.structure, copy.results, copy.overrides, now)).toEqual(state);
+        for (const m of state.matches) {
+          if (m.slots[0] !== null) expect(m.slots[0]).not.toBe(m.slots[1]);
+          if (m.status === 'skipped') {
+            expect(m.slots).toEqual([null, null]);
+            expect(m.winner).toBeNull();
+            expect(m.overdue).toBe(false);
+          }
+        }
+      }),
+    );
+  });
+
+  it('can always be completed to a champion, with an ordered table once everything is done', async () => {
+    await fc.assert(
+      fc.property(deScenario, ({ structure, results, overrides }) => {
+        let all = results;
+        for (let pass = 0; pass <= structure.matches.length; pass++) {
+          const open = resolve(structure, all, overrides).matches.find(
+            (m) =>
+              (m.status === 'waiting' || m.status === 'ready') && m.slots.some((e) => e !== null),
+          );
+          if (!open) break;
+          all = [...all, { match: open.id, winner: open.slots.find((e) => e !== null) ?? '' }];
+        }
+        const done = resolve(structure, all, overrides);
+        if (structure.entries.length >= 1) expect(done.champion).not.toBeNull();
+        else expect(done.champion).toBeNull();
+        const rows = standings(structure, done);
+        if (done.matches.every((m) => m.status === 'complete' || m.status === 'skipped')) {
+          // A player the director took out of every match has no place; the table is in order.
+          const seated = new Set(done.matches.flatMap((m) => m.slots));
+          for (const row of rows) {
+            if (!seated.has(row.entrant) && row.entrant !== done.champion) {
+              expect(row.place).toBeNull();
+            }
+          }
+          const order = rows.flatMap((r) => (r.place === null ? [] : [r.place]));
+          expect(order).toEqual([...order].sort((a, b) => a - b));
+          if (done.champion !== null)
+            expect(rows.find((r) => r.place === 1)?.entrant).toBe(done.champion);
+        }
+      }),
+    );
+  });
+});

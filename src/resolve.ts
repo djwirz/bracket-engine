@@ -91,6 +91,33 @@ export function resolve(
 
   const matches: MatchState[] = [];
   for (const spec of structure.matches) {
+    const gate = spec.playedIf ? states.get(spec.playedIf.match) : undefined;
+    if (
+      spec.playedIf &&
+      gate?.status === 'complete' &&
+      gate.winner !== gate.slots[spec.playedIf.winnerInSlot]
+    ) {
+      // Not needed (the grand-final reset when the undefeated player won). A result recorded
+      // for it is kept as a fact but does not apply, so correcting the gate restores it.
+      if (resultFor.has(spec.id)) flags.push({ kind: 'staleResult', match: spec.id });
+      const skipped: MatchState = {
+        id: spec.id,
+        stage: spec.stage,
+        round: spec.round,
+        slots: [null, null],
+        raceTo: lengthOverride.get(spec.id) ?? spec.raceTo,
+        status: 'skipped',
+        winner: null,
+        loser: null,
+        forfeit: false,
+        score: null,
+        due: dueOverride.get(spec.id) ?? null,
+        overdue: false,
+      };
+      states.set(spec.id, skipped);
+      matches.push(skipped);
+      continue;
+    }
     const first = slotOverride.get(`${spec.id}:0`) ?? entrantFor(spec.slots[0]);
     let second = slotOverride.get(`${spec.id}:1`) ?? entrantFor(spec.slots[1]);
     if (first !== null && first === second) {
@@ -137,7 +164,11 @@ export function resolve(
       forfeit,
       score,
       due,
-      overdue: status !== 'complete' && due !== null && now !== undefined && now > due,
+      overdue:
+        (status === 'waiting' || status === 'ready') &&
+        due !== null &&
+        now !== undefined &&
+        now > due,
     };
     states.set(spec.id, state);
     matches.push(state);
@@ -162,6 +193,12 @@ function championOf(
   if (structure.entries.length === 1) return structure.entries[0] ?? null;
   if (structure.format === 'single-elimination') {
     return matches.find((m) => m.stage === 'main' && m.round === structure.rounds)?.winner ?? null;
+  }
+  if (structure.format === 'double-elimination') {
+    // The second grand final decides if it is needed; otherwise the first does.
+    const second = matches.find((m) => m.id === 'GF2');
+    if (second && second.status !== 'skipped') return second.winner;
+    return matches.find((m) => m.id === 'GF')?.winner ?? null;
   }
   // Round robin: the sole leader once every match is done. A shared first place is the
   // director's call (or a play-off), so there is no champion yet.

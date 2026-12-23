@@ -7,6 +7,10 @@ export interface Setup {
   readonly settings: unknown;
   /** The match length for a round: its own, else the default. Bad lengths warn and fall back. */
   readonly lengthIn: (round: number) => number;
+  /** Like `lengthIn`, reading another per-round map (such as the losers bracket's). */
+  readonly lengthFor: (key: string, round: number) => number;
+  /** A single optional length setting; null if not set or not valid (which warns). */
+  readonly optionalLength: (key: string) => number | null;
 }
 
 /** What every format needs before it lays anything out. Never throws on odd input. */
@@ -15,12 +19,23 @@ export function prepare(config: Config, entries: readonly Entry[]): Setup {
   const ids = cleanEntries(entries, warnings);
   const settings: unknown = config;
   const raceTo = lengthOf(isRecord(settings) ? settings['raceTo'] : undefined, null, warnings) ?? 1;
-  const byRound = isRecord(settings) ? settings['raceToByRound'] : undefined;
-  const lengthIn = (round: number): number => {
-    const own = isRecord(byRound) ? byRound[String(round)] : undefined;
+  const lengthFor = (key: string, round: number): number => {
+    const map = isRecord(settings) ? settings[key] : undefined;
+    const own = isRecord(map) ? map[String(round)] : undefined;
     return own === undefined ? raceTo : (lengthOf(own, round, warnings) ?? raceTo);
   };
-  return { ids, warnings, settings, lengthIn };
+  const optionalLength = (key: string): number | null => {
+    const value = isRecord(settings) ? settings[key] : undefined;
+    return value === undefined ? null : lengthOf(value, null, warnings);
+  };
+  return {
+    ids,
+    warnings,
+    settings,
+    lengthIn: (round) => lengthFor('raceToByRound', round),
+    lengthFor,
+    optionalLength,
+  };
 }
 
 function cleanEntries(entries: unknown, warnings: Warning[]): EntryId[] {

@@ -29,9 +29,19 @@ The engine is rules-as-data: each option is a **setting chosen when a tournament
 | Places before the end | A place is the current rank, provisional until every match is complete. There is a champion only when everything is complete and first place is not shared. | **default, to confirm** |
 | Withdrawal | The withdrawn player forfeits every unplayed match; opponents get flagged wins. | Dan (the other player wins) |
 
-## Later formats (noted, not built)
+## Double elimination (ADR 0006)
 | Rule | Answer | Status |
 |---|---|---|
-| Grand-final reset (double elimination) | If the losers-bracket champion beats the winners-bracket champion in the final, both have one loss, so a second final is played. A setting, **on by default**. | **default, to confirm**: Dan has not yet been asked in these words |
+| Shape | A winners bracket exactly like single elimination, a losers bracket, and a grand final. Nobody is out until their second loss. | standard |
+| Losers-bracket byes | A player with no opponent in a losers-bracket round moves on, the same pass-through as a winners-bracket bye. | Dan: bye "earned" by position; layout is **default, to confirm** |
+| Where drop-ins go | Winners-bracket losers drop in in reverse order, so players are not paired again with the side they came from. A layout choice, not a scoring rule. | **default, to confirm** |
+| Grand-final reset | If the losers-bracket champion beats the undefeated winners-bracket champion in the grand final, both have one loss, so a second grand final is played. A setting (`grandFinalReset`), **on by default**. With it off, the first grand final decides. | **default, to confirm**: Dan has not yet answered; it is not about resetting data |
+| Two entrants | The winners final, then a grand final between the same two (the loser has one loss), then the reset if on. | follows from the above |
+| Lengths | Per winners round (`raceToByRound`), per losers round (`raceToByLosersRound`), and the grand final (`raceToGrandFinal`, default the winners final's). | Dan: length per round |
+| Places | A player is out on a losers-bracket loss (a winners-bracket loss does not eliminate); the loser of the deciding grand final is out last. Places are shared within a round (for eight: 1, 2, 3, 4, 5 and 5, 7 and 7). | **default, to confirm** |
+| Withdrawal | The other player wins, in either bracket. | Dan |
+
+## Later formats
+Round robin groups into a bracket (seeded by earned position, per Dan) and second chance are not specified yet. Swiss and ladder come much later.
 
 Text-message notifications are a later stage, outside this package.
