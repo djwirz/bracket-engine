@@ -3,7 +3,7 @@
 A game-agnostic tournament formats engine, published (later) as `@djwirzz/bracket-engine`. Pure TypeScript, no dependencies. Dan (they/them) builds it in the open as part of a portfolio, for async friend-group tournaments played on the rack-clock. Read `README.md` and `docs/adr/0002-package-shape-and-derived-state.md` first.
 
 ## Status
-Scaffold only (PR 1). `src/index.ts` is a placeholder. Formats come one per PR, in this order: single elimination, round robin, double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta. Nothing is released; `package.json` is `private` until the first-release PR (`docs/release.md`).
+Single elimination is built (PR 2; `src/single-elimination.ts`, `resolve.ts`, `standings.ts`, `diff.ts`; rules in `docs/spec.md`, ADR 0004). Formats come one per PR, in this order: single elimination (done), round robin, double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta. Nothing is released; `package.json` is `private` until the first-release PR (`docs/release.md`).
 
 **Checks:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
@@ -14,6 +14,7 @@ Scaffold only (PR 1). `src/index.ts` is a placeholder. Formats come one per PR, 
 - Pull requests only; never push to `main`. Merged PRs are the record.
 - Spec first, then one thin slice per PR. Start each slice in plan mode.
 - Every decision that would be expensive to reverse gets an ADR in `docs/adr/` (format: ADR 0001), `accepted` in the PR that adds it. Supersede, never rewrite.
+- `docs/spec.md` records each rule as Dan answered it, and which are only defaults to confirm. Update it in the same PR as any rule change.
 - **Rules questions are Dan's to answer:** tiebreak orders, bye handling and placement, seeding details, third-place matches, grand-final reset, forfeits and withdrawals. Never settle one by analogy to another app or site; ask, and record the answer in the format's ADR or spec.
 - Every PR has a "How AI was used" section: what Claude did and anything it got wrong that Dan caught.
 - Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`; PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
