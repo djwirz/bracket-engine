@@ -10,6 +10,7 @@ import type {
   State,
   Structure,
 } from './types.ts';
+import { qualifiersOf } from './groups.ts';
 import { standings } from './standings.ts';
 import { asList, finiteNumber, isRecord, positiveInt } from './util.ts';
 
@@ -83,8 +84,13 @@ export function resolve(
   }
 
   const states = new Map<MatchId, MatchState>();
+  let qualifiers: (EntryId | null)[] | undefined;
   const entrantFor = (ref: SlotRef): EntryId | null => {
     if (ref.kind === 'seed') return structure.entries[ref.seed - 1] ?? null;
+    if (ref.kind === 'qualifier') {
+      qualifiers ??= qualifiersOf(structure, matches);
+      return qualifiers[ref.rank - 1] ?? null;
+    }
     const source = states.get(ref.match);
     return (ref.kind === 'winnerOf' ? source?.winner : source?.loser) ?? null;
   };
@@ -191,6 +197,16 @@ function championOf(
   flags: readonly Flag[],
 ): EntryId | null {
   if (structure.entries.length === 1) return structure.entries[0] ?? null;
+  if (structure.format === 'groups-to-bracket') {
+    const bracket = matches.filter((m) => m.stage !== 'group');
+    if (bracket.length > 0) {
+      const inner = { ...structure, format: structure.bracket ?? 'single-elimination' } as const;
+      return championOf(inner, bracket, flags);
+    }
+    // No bracket to play (one qualifier): the lone qualifier, once the groups are done.
+    const only = qualifiersOf(structure, matches).filter((id) => id !== null);
+    return only.length === 1 ? (only[0] ?? null) : null;
+  }
   if (structure.format === 'single-elimination') {
     return matches.find((m) => m.stage === 'main' && m.round === structure.rounds)?.winner ?? null;
   }

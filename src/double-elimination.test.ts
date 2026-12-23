@@ -12,7 +12,11 @@ const people = (n: number): { id: string }[] =>
 const win = (match: string, winner: string): Result => ({ match, winner });
 const byId = (s: State, id: string) => s.matches.find((m) => m.id === id);
 const ref = (r: SlotRef): string =>
-  r.kind === 'seed' ? `s${String(r.seed)}` : `${r.kind === 'winnerOf' ? 'W' : 'L'}:${r.match}`;
+  r.kind === 'seed'
+    ? `s${String(r.seed)}`
+    : r.kind === 'qualifier'
+      ? `Q${String(r.rank)}`
+      : `${r.kind === 'winnerOf' ? 'W' : 'L'}:${r.match}`;
 const layout = (n: number): Record<string, string[]> => {
   const s = generate(config, people(n));
   return Object.fromEntries(s.matches.map((m) => [m.id, m.slots.map(ref)]));

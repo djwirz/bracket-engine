@@ -41,7 +41,21 @@ The engine is rules-as-data: each option is a **setting chosen when a tournament
 | Places | A player is out on a losers-bracket loss (a winners-bracket loss does not eliminate); the loser of the deciding grand final is out last. Places are shared within a round (for eight: 1, 2, 3, 4, 5 and 5, 7 and 7). | **default, to confirm** |
 | Withdrawal | The other player wins, in either bracket. | Dan |
 
+## Round robin groups into a bracket (ADR 0007)
+| Rule | Answer | Status |
+|---|---|---|
+| Shape | The field is dealt into round-robin groups; the best `advance` of each go into a single or double elimination bracket (a setting, single by default). | Dan |
+| Dealing into groups | Snake over the supplied order (1 to G, then G back to 1, and so on). A random order gives random groups; the caller decides. | Dan, 2026-12-23 |
+| Seeding the bracket | Place first, then record: all group winners above all runners-up, and within a place by wins, then game difference, across groups. | Dan, 2026-12-23 |
+| Tie across groups | Still level after that: group order. | **default, to confirm** |
+| Same-group rematches in round one | Not avoided; the standard layout applies, and the TD can move anyone. | **default, to confirm** |
+| When the bracket fills | Only when every group match is done, because a seed depends on every group. | **default, to confirm** |
+| A tie the table cannot break at the cutoff | That seat stays empty for the TD (set a slot, or play a tiebreak match). | Dan (anything else is the TD's call) |
+| One qualifier | With nothing to play, the lone qualifier is the champion. | **default, to confirm** |
+| Places | Qualifiers take the bracket's places; everyone out in the groups shares the place just below them, set once the groups are done. | **default, to confirm** |
+| Lengths | Group matches use `raceToGroup` (default `raceTo`); the bracket uses its own settings. | Dan: length per round |
+
 ## Later formats
-Round robin groups into a bracket (seeded by earned position, per Dan) and second chance are not specified yet. Swiss and ladder come much later.
+Second chance is not specified yet. Swiss and ladder come much later.
 
 Text-message notifications are a later stage, outside this package.
