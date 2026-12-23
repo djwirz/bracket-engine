@@ -43,7 +43,9 @@
     "tournament",
     "bracket",
     "single-elimination",
-    "round-robin"
+    "double-elimination",
+    "round-robin",
+    "groups"
   ],
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

@@ -1,6 +1,6 @@
 # Releasing @djwirzz/bracket-engine
 
-Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md), copied from parts-bin ADR 0008. No npm token is stored anywhere. **Nothing has been released yet**, and `package.json` is `private` until the first-release PR.
+Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md), copied from parts-bin ADR 0008. No npm token is stored anywhere. **Nothing has been released yet**, and `package.json` stays `private` until Dan says go.
 
 ## Every release (after the first)
 1. A PR that changes the package adds a note: `pnpm changeset`, pick patch, minor or major (before 1.0, breaking changes are minor), and write one line.
@@ -12,7 +12,7 @@ Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishi
 ## The first publish, once (by hand, Dan's)
 The package must exist on npm before a trusted publisher can be set, so its first version goes up from a laptop. The npm account's second factor is Dan's to enter.
 
-1. A first-release PR removes `"private": true`, adds a changeset, and is merged. The Release workflow opens a "Version packages" PR. Do not merge it yet.
+1. The release-prep PR (changeset, contract tests, install notes) is merged first. When Dan says go, a one-line PR removes `"private": true` (the changeset is already there) and is merged. The Release workflow opens a "Version packages" PR. Do not merge it yet.
 2. From that PR's branch: `gh pr checkout <number> && pnpm install --frozen-lockfile && pnpm build && npm publish --access public`.
 3. On npmjs.com, package settings, Trusted publishing, GitHub Actions: user `djwirz`, repository `bracket-engine`, workflow file `release.yml`. The configuration expires after two days without a successful CI publish, so do step 4 soon.
 4. Merge the "Version packages" PR, then a small real change with a patch changeset, then merge the next "Version packages" PR. That publishes from CI and proves the registration.
