@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'node_modules/', 'coverage/'] },
+  { ignores: ['dist/', '_site/', 'node_modules/', 'coverage/'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -38,6 +38,11 @@ export default tseslint.config(
         { patterns: [{ regex: '^[^.]', message: 'The engine has no dependencies (ADR 0002).' }] },
       ],
     },
+  },
+  {
+    // The demo page runs in a browser; it is not part of the package.
+    files: ['demo/**/*.ts'],
+    languageOptions: { globals: { ...globals.browser } },
   },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
 );

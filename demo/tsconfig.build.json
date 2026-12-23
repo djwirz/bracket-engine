@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "../_site/demo",
+    "paths": { "bracket-engine": ["../dist/index.d.ts"] }
+  },
+  "include": ["."],
+  "exclude": ["**/*.test.ts"]
+}
