@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bracket-engine: try the formats</title>
+    <meta
+      name="description"
+      content="Click results into single elimination, double elimination, round robin and groups into a bracket, and watch the bracket re-derive. Made-up players."
+    />
+    <link rel="stylesheet" href="demo/style.css" />
+    <script type="importmap">
+      { "imports": { "bracket-engine": "./dist/index.js" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>bracket-engine</h1>
+      <p>
+        Pick a format, then click a player to record a win. Click the same player again to take it
+        back: results are the only thing stored, and the bracket is worked out again every time. The
+        players are made up.
+        <a href="https://github.com/djwirz/bracket-engine">Source and docs</a>.
+      </p>
+    </header>
+    <form class="controls" onsubmit="return false;">
+      <label
+        >Format
+        <select id="format">
+          <option value="single-elimination">Single elimination</option>
+          <option value="double-elimination">Double elimination</option>
+          <option value="round-robin">Round robin</option>
+          <option value="groups-to-bracket">Groups into a bracket</option>
+        </select>
+      </label>
+      <label
+        >Players
+        <select id="players"></select>
+      </label>
+      <label data-show="groups"
+        >Groups
+        <select id="groups">
+          <option>1</option>
+          <option selected>2</option>
+          <option>3</option>
+          <option>4</option>
+        </select>
+      </label>
+      <label data-show="groups"
+        >Advance from each
+        <select id="advance">
+          <option>1</option>
+          <option selected>2</option>
+          <option>3</option>
+        </select>
+      </label>
+      <label data-show="groups"
+        >Then play
+        <select id="bracket">
+          <option value="single-elimination">Single elimination</option>
+          <option value="double-elimination">Double elimination</option>
+        </select>
+      </label>
+      <label data-show="third"><input type="checkbox" id="third" /> Third-place match</label>
+      <label data-show="reset"
+        ><input type="checkbox" id="reset" checked /> Grand-final reset</label
+      >
+      <button type="button" id="clear">Clear results</button>
+    </form>
+    <main id="output" aria-live="polite"></main>
+    <script>
+      const players = document.getElementById('players');
+      for (let n = 2; n <= 16; n++) {
+        const o = document.createElement('option');
+        o.textContent = String(n);
+        o.selected = n === 5;
+        players.append(o);
+      }
+    </script>
+    <script type="module" src="demo/main.js"></script>
+  </body>
+</html>

@@ -26,7 +26,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p demo/tsconfig.json",
+    "build:demo": "pnpm build && tsc -p demo/tsconfig.build.json && node scripts/site.js",
     "changeset": "changeset",
     "release": "pnpm build && changeset publish"
   },

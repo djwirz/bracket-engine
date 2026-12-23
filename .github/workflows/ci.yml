@@ -31,6 +31,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # The demo page compiles against the built package.
+      - run: pnpm build:demo
       # What would ship: dist, the LICENSE, the README and package.json, nothing else.
       - name: Check the package contents
         run: |

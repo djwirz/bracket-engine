@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 dist/
+_site/
 .changeset/
 # Hand-written docs; merged ADRs must not change shape.
 *.md
