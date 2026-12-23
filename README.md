@@ -4,6 +4,27 @@ A game-agnostic tournament formats engine. Pure TypeScript, no dependencies, no 
 
 **Status: single elimination, double elimination, round robin and round robin groups into a bracket are built; nothing is released yet** (the package is private until a first-release PR). Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
 
+## Install
+
+Not published yet; the first release is on hold until Dan publishes it by hand ([docs/release.md](docs/release.md)). Once it is out:
+
+```bash
+pnpm add --save-exact @djwirzz/bracket-engine
+```
+
+Before 1.0 a minor version may change the stored shapes, so pin the exact version and update by a reviewed pull request. ESM only; no dependencies.
+
+```ts
+import { generate, resolve, standings, diff } from '@djwirzz/bracket-engine';
+
+const structure = generate({ format: 'single-elimination', raceTo: 5 }, entries);
+const state = resolve(structure, results, overrides, now);
+const table = standings(structure, state);
+const changes = diff(before, state);
+```
+
+`contractFixtures` holds worked examples, one per format, for a consumer to run in its own CI.
+
 ## The idea
 Results are facts, and the bracket is **derived**. The engine stores no bracket, so a director can correct anything, even after later matches were played, and is never blocked. The engine never throws on surprising input; every edit is accepted and problems come back as flags. Each option is a setting chosen with the tournament type; the rules as decided are in [docs/spec.md](docs/spec.md).
 
