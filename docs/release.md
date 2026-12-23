@@ -1,6 +1,6 @@
 # Releasing @djwirzz/bracket-engine
 
-Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md), copied from parts-bin ADR 0008. No npm token is stored anywhere. **0.1.0 is being published by hand** (`package.json` is no longer `private`); update this line once it is on npm.
+Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md), copied from parts-bin ADR 0008. No npm token is stored anywhere. **0.1.0 is on npm** (published by hand once) and the trusted publisher is registered for `djwirz/bracket-engine`, workflow `release.yml`. The registration expires unless a CI publish succeeds within two days of saving it, so the first CI release is the proof; after that, everything comes from CI.
 
 ## Every release (after the first)
 1. A PR that changes the package adds a note: `pnpm changeset`, pick patch, minor or major (before 1.0, breaking changes are minor), and write one line.
@@ -9,7 +9,7 @@ Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishi
 4. Consumers pin exact versions before 1.0; Dependabot opens the update PR there.
 5. Check the Release run and `npm view @djwirzz/bracket-engine version`. A failed run blocks nothing and is easy to miss.
 
-## The first publish, once (by hand, Dan's)
+## The first publish, once (by hand, Dan's; done for 0.1.0)
 The package must exist on npm before a trusted publisher can be set, so its first version goes up from a laptop. The npm account's second factor is Dan's to enter.
 
 1. The release-prep PR (changeset, contract tests, install notes) is merged first. When Dan says go, a one-line PR removes `"private": true` (the changeset is already there) and is merged. The Release workflow opens a "Version packages" PR. Do not merge it yet.
