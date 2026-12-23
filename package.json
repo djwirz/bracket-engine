@@ -1,6 +1,6 @@
 {
   "name": "@djwirzz/bracket-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A game-agnostic tournament formats engine: pure functions that derive a bracket from results and director overrides.",
   "license": "MIT",
   "type": "module",

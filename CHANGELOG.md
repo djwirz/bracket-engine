@@ -1,5 +1,11 @@
 # @djwirzz/bracket-engine
 
+## 0.1.1
+
+### Patch Changes
+
+- 6899de9: The README now says the package is published and links to it on npm.
+
 ## 0.1.0
 
 ### Minor Changes
