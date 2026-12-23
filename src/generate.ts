@@ -1,3 +1,4 @@
+import { generateDoubleElimination } from './double-elimination.ts';
 import { generateRoundRobin } from './round-robin.ts';
 import { generateSingleElimination } from './single-elimination.ts';
 import type { Config, Entry, Structure } from './types.ts';
@@ -10,6 +11,12 @@ import { isRecord } from './util.ts';
  */
 export function generate(config: Config, entries: readonly Entry[]): Structure {
   const settings: unknown = config;
+  if (isRecord(settings) && settings['format'] === 'double-elimination') {
+    return generateDoubleElimination(
+      config as Extract<Config, { format: 'double-elimination' }>,
+      entries,
+    );
+  }
   if (isRecord(settings) && settings['format'] === 'round-robin') {
     return generateRoundRobin(config as Extract<Config, { format: 'round-robin' }>, entries);
   }

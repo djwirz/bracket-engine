@@ -2,7 +2,7 @@
 
 A game-agnostic tournament formats engine. Pure TypeScript, no dependencies, no DOM, no clock, no randomness. Built in the open with Claude Code.
 
-**Status: single elimination and round robin are built; nothing is released yet** (the package is private until a first-release PR). Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
+**Status: single elimination, double elimination and round robin are built; nothing is released yet** (the package is private until a first-release PR). Part of a set of four repositories: `rack-clock` (a pool scoreboard), `pool-match` (the match contract), this engine, and `rack-tournaments` (the app). Dependencies point one way; this package depends on nothing and knows nothing about pool.
 
 ## The idea
 Results are facts, and the bracket is **derived**. The engine stores no bracket, so a director can correct anything, even after later matches were played, and is never blocked. The engine never throws on surprising input; every edit is accepted and problems come back as flags. Each option is a setting chosen with the tournament type; the rules as decided are in [docs/spec.md](docs/spec.md).
@@ -27,10 +27,12 @@ diff(state, resolve(structure, [], overrides)); // what removing that result wou
 ```
 `generate` takes `{ format: 'round-robin', raceTo }` too: every pair plays once, and `standings` ranks by wins, head-to-head, then game difference (places are provisional until every match is done; [ADR 0005](docs/adr/0005-round-robin.md)).
 
+`{ format: 'double-elimination', raceTo, grandFinalReset }` makes a winners bracket, a losers bracket and a grand final; the second grand final is in the structure but `skipped` unless the losers-bracket champion wins the first ([ADR 0006](docs/adr/0006-double-elimination.md)). A match status is `waiting`, `ready`, `complete` or `skipped`.
+
 A match is two entrants, a length (race to N: first to N games, set per round) and a status. Overrides: `setSlot`, `withdraw`, `setLength`, `setDeadline`.
 
 ## Formats, in order
-Single elimination (done: byes, the caller supplies the order), round robin (done: tiebreaks wins, head-to-head, game difference; head-to-head repeats for three-way ties; a play-off is another `generate`), double elimination, round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta.
+Single elimination (done: byes, the caller supplies the order), round robin (done: tiebreaks wins, head-to-head, game difference; head-to-head repeats for three-way ties; a play-off is another `generate`), double elimination (done: losers-bracket byes by pass-through, the reset a setting), round robin groups into a bracket, second chance. Swiss and ladder much later. No handicaps, chips or Calcutta.
 
 ## Develop
 Node 22 and pnpm.

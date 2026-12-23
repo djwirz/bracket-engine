@@ -18,6 +18,23 @@ export interface SingleEliminationConfig {
   readonly thirdPlaceMatch?: boolean;
 }
 
+export interface DoubleEliminationConfig {
+  readonly format: 'double-elimination';
+  /** Match length: first to this many games wins. A positive whole number. */
+  readonly raceTo: number;
+  /** Winners-bracket lengths by round (1 is the first round). Falls back to `raceTo`. */
+  readonly raceToByRound?: Readonly<Record<number, number>>;
+  /** Losers-bracket lengths by losers-bracket round. Falls back to `raceTo`. */
+  readonly raceToByLosersRound?: Readonly<Record<number, number>>;
+  /** The grand final's length. Falls back to the winners final's. */
+  readonly raceToGrandFinal?: number;
+  /**
+   * If the losers-bracket champion beats the undefeated winners-bracket champion in the grand
+   * final, both have one loss, so a second grand final is played. On unless set to false.
+   */
+  readonly grandFinalReset?: boolean;
+}
+
 export interface RoundRobinConfig {
   readonly format: 'round-robin';
   /** Match length: first to this many games wins. A positive whole number. */
@@ -27,7 +44,7 @@ export interface RoundRobinConfig {
 }
 
 /** One member per format; later formats widen this union. */
-export type Config = SingleEliminationConfig | RoundRobinConfig;
+export type Config = SingleEliminationConfig | DoubleEliminationConfig | RoundRobinConfig;
 
 export type Format = Config['format'];
 
@@ -37,12 +54,17 @@ export type SlotRef =
   | { readonly kind: 'winnerOf'; readonly match: MatchId }
   | { readonly kind: 'loserOf'; readonly match: MatchId };
 
+/** `main` is the only bracket in single elimination and the winners bracket in double. */
+export type Stage = 'main' | 'third' | 'losers' | 'grand';
+
 export interface MatchSpec {
   readonly id: MatchId;
-  readonly stage: 'main' | 'third';
+  readonly stage: Stage;
   readonly round: number;
   readonly slots: readonly [SlotRef, SlotRef];
   readonly raceTo: number;
+  /** Played only if the winner of `match` came from this slot (the grand-final reset). */
+  readonly playedIf?: { readonly match: MatchId; readonly winnerInSlot: 0 | 1 };
 }
 
 export type Warning =
@@ -87,7 +109,8 @@ export type Flag =
   | { readonly kind: 'duplicateEntrant'; readonly match: MatchId }
   | { readonly kind: 'forfeit'; readonly match: MatchId };
 
-export type MatchStatus = 'waiting' | 'ready' | 'complete';
+/** `skipped`: the match is not needed (its `playedIf` is false). It counts as done. */
+export type MatchStatus = 'waiting' | 'ready' | 'complete' | 'skipped';
 
 export interface Score {
   readonly winner: number;
@@ -96,7 +119,7 @@ export interface Score {
 
 export interface MatchState {
   readonly id: MatchId;
-  readonly stage: 'main' | 'third';
+  readonly stage: Stage;
   readonly round: number;
   readonly slots: readonly [EntryId | null, EntryId | null];
   readonly raceTo: number;
