@@ -3,12 +3,12 @@
 A game-agnostic tournament formats engine, published (later) as `@djwirzz/bracket-engine`. Pure TypeScript, no dependencies. Dan (they/them) builds it in the open as part of a portfolio, for async friend-group tournaments played on the rack-clock. Read `README.md` and `docs/adr/0002-package-shape-and-derived-state.md` first.
 
 ## Status
-Single elimination (ADR 0004), round robin (ADR 0005; `src/round-robin.ts`, `src/rank.ts`) double elimination (ADR 0006; `src/winners.ts`, `src/double-elimination.ts`) and round robin groups into a bracket (ADR 0007; `src/groups.ts`) are built; `generate.ts` dispatches on the config's format, and `resolve.ts`, `standings.ts`, `diff.ts` serve both. Rules are in `docs/spec.md`. Formats come one per PR, in this order: single elimination (done), round robin (done), double elimination (done), round robin groups into a bracket (done), second chance. Swiss and ladder much later. No handicaps, chips or Calcutta. 0.1.0 is on npm; later releases come from CI (`docs/release.md`).
+Single elimination (ADR 0004), round robin (ADR 0005; `src/round-robin.ts`, `src/rank.ts`) double elimination (ADR 0006; `src/winners.ts`, `src/double-elimination.ts`) and round robin groups into a bracket (ADR 0007; `src/groups.ts`) are built; `generate.ts` dispatches on the config's format, and `resolve.ts`, `standings.ts`, `diff.ts` serve both. Rules are in `docs/spec.md`. Formats come one per PR, in this order: single elimination (done), round robin (done), double elimination (done), round robin groups into a bracket (done), second chance. Swiss and ladder much later. No handicaps, chips or Calcutta. Latest on npm is `0.1.1`; `0.1.0` was published by hand, `0.1.1` from CI with provenance, and later releases come from CI (`docs/release.md`).
 
 **Checks:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
 ## Four repositories, one-way dependencies
-`rack-clock` depends only on `pool-match`. `rack-tournaments` depends on `pool-match` and this package. The two packages depend on nothing. Read the siblings freely under `~/projects`; write only inside this repo.
+`rack-clock` depends only on `pool-match`. `rack-tournaments` depends on this package today and is planned to depend on `pool-match` (not yet). The two packages depend on nothing. Read the siblings freely under `~/projects`; write only inside this repo.
 
 ## How we work
 - Pull requests only; never push to `main`. Merged PRs are the record.
