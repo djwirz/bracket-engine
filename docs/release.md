@@ -1,6 +1,6 @@
 # Releasing @djwirzz/bracket-engine
 
-Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md), copied from parts-bin ADR 0008. No npm token is stored anywhere. **0.1.0 is on npm** (published by hand once) and the trusted publisher is registered for `djwirz/bracket-engine`, workflow `release.yml`. The registration expires unless a CI publish succeeds within two days of saving it, so the first CI release is the proof; after that, everything comes from CI.
+Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md), copied from parts-bin ADR 0008. No npm token is stored anywhere. **0.1.0 was published by hand once**, the trusted publisher is registered for `djwirz/bracket-engine`, workflow `release.yml`, and **0.1.1 was published from CI**, which proved the registration; everything now comes from CI.
 
 ## Every release (after the first)
 1. A PR that changes the package adds a note: `pnpm changeset`, pick patch, minor or major (before 1.0, breaking changes are minor), and write one line.

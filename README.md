@@ -5,9 +5,9 @@
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![demo](https://img.shields.io/badge/try-the%20demo-1f7a4d)](https://djwirz.github.io/bracket-engine/)
 
-**Run a tournament for a group of friends, where players report their own results and the organiser can fix anything, and the bracket never breaks.**
+**Work out a tournament bracket from the facts (who is playing, who beat whom, who dropped out), so an organiser can fix any result and everything after it follows.**
 
-Most bracket tools keep a bracket and update it as results come in, so a wrong score entered three rounds ago is a mess to untangle. This library does it the other way around. It stores only the facts (who is playing, who beat whom, who dropped out) and works the bracket out from those facts every time. Correct an old result and everything after it follows. Nothing is ever rejected, and anything odd comes back as a flag to look at, not an error.
+Most bracket tools keep a bracket and update it as results come in, so a wrong score entered three rounds ago is a mess to untangle. This library does it the other way around. It stores only the facts (who is playing, who beat whom, who dropped out) and works the bracket out from those facts every time. Correct an old result and everything after it follows. The engine never throws and never rejects what it is given: anything odd comes back as a flag to look at, not an error. Property tests (fast-check) check that it never throws, gives the same answer for the same facts, and never seats a player twice; they do not prove every bracket is what a human would expect, which is why odd cases are flagged.
 
 **[Try it in your browser](https://djwirz.github.io/bracket-engine/)**: pick a format, click a winner, take it back, and watch the bracket redraw. The players are made up.
 
@@ -15,7 +15,7 @@ It handles four formats: **single elimination**, **double elimination**, **round
 
 ## Where it fits
 
-It is one of four small repositories, each depending only on the ones below it, never the other way round.
+It is one of four small repositories, each depending only on the ones below it, never the other way round. rack-tournaments uses this package today (pinned to an exact version) to draw its bracket. It does not use pool-match yet; that is planned for when results can be reported, shown as the dashed arrow.
 
 ```mermaid
 flowchart TD
@@ -27,7 +27,7 @@ flowchart TD
     friends --> clock
     friends --> tournaments
     clock --> match
-    tournaments --> match
+    tournaments -.->|planned, not yet| match
     tournaments --> engine
 ```
 
